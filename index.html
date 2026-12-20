@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>MA Muhammadiyah Kota Bima</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Sistem informasi MA Muhammadiyah Kota Bima: informasi sekolah, kegiatan belajar, daftar guru, dan kontak.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏫</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,400;0,700;0,800;1,700&family=Plus+Jakarta+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--hijau:#1b6b46;--hijau-tua:#0f3d2a;--mint:#9be8c0;--bg:#eef5f2;--kartu:#fbfdfc;--teks:#16241e;--abu:#5b6b63;--garis:#dbe6e0}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:var(--teks);background:linear-gradient(135deg,#f6faf8,#e9f2ee);min-height:100vh;line-height:1.6}
+h1,h2,h3{font-family:'Nunito',sans-serif;line-height:1.2;margin:0}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--hijau);outline-offset:2px}
+.app{display:grid;grid-template-columns:320px 1fr;gap:48px;padding:24px;max-width:1500px;margin:auto}
+/* sidebar */
+.side{position:sticky;top:24px;align-self:start;background:var(--kartu);border-radius:28px;padding:24px 24px 32px;box-shadow:0 4px 24px rgba(15,61,42,.08)}
+.logo{display:block;text-decoration:none;text-align:center;margin-bottom:24px}
+.logo b{display:block;font:800 26px 'Nunito';color:var(--hijau);letter-spacing:.5px}
+.logo small{font-size:11px;letter-spacing:.3em;color:var(--hijau-tua);font-weight:700}
+nav a{display:flex;align-items:center;gap:12px;padding:14px 20px;border-radius:18px;text-decoration:none;font:700 19px 'Nunito';color:var(--teks);margin-bottom:10px}
+nav a:hover{background:#e6f1ec}
+nav a.aktif{background:var(--hijau);color:#fff}
+/* konten */
+main{min-width:0;padding-bottom:48px}
+.hal{display:none}.hal.aktif{display:block}
+.hero{border-radius:32px;min-height:450px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fff;padding:40px;background:linear-gradient(rgba(15,61,42,.72),rgba(15,61,42,.86)),url(assets/gedung.jpg) center/cover,linear-gradient(135deg,#1b6b46,#0f3d2a)}
+.hero h1{font-size:clamp(34px,5vw,60px);font-weight:800}
+.motto{font:italic 700 clamp(22px,3vw,36px) 'Nunito';color:var(--mint);margin:24px 0 20px}
+.hero p{margin:0;font-size:18px}
+h2.jud{font-size:32px;margin:40px 0 16px}
+.kartu{background:var(--kartu);border-radius:24px;padding:24px 28px;box-shadow:0 2px 16px rgba(15,61,42,.06)}
+.kartu p{margin:0 0 10px}
+.ttd{margin-top:20px}.ttd b{display:block;font-size:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:20px}
+.grid .kartu h3{font-size:20px;margin-bottom:6px}
+.tgl{display:inline-block;background:#e0f1e8;color:var(--hijau-tua);font-weight:700;font-size:13px;padding:2px 12px;border-radius:99px;margin-bottom:10px}
+.guru{display:flex;gap:16px;align-items:center}
+.avatar{flex:none;width:56px;height:56px;border-radius:50%;background:var(--hijau);color:#fff;display:grid;place-items:center;font:800 20px 'Nunito'}
+.guru small{color:var(--abu)}
+.tombol{display:inline-block;background:var(--hijau);color:#fff;text-decoration:none;font:800 17px 'Nunito';padding:14px 28px;border-radius:16px;border:0;cursor:pointer}
+.tombol:hover{background:var(--hijau-tua)}
+.wa{background:#1fa855}
+label{display:block;font-weight:700;margin:14px 0 6px}
+input{width:100%;padding:13px 16px;border:1.5px solid var(--garis);border-radius:14px;font:inherit;background:#fff}
+.info{background:#fff7e0;border-left:4px solid #e0b43c;padding:12px 16px;border-radius:12px;margin-top:18px;font-size:15px}
+.hidden{display:none}
+footer{margin-top:48px;color:var(--abu);font-size:14px}
+@media(max-width:900px){
+ .app{grid-template-columns:1fr;gap:20px;padding:12px}
+ .side{position:static;padding:16px;border-radius:22px}
+ .logo{margin-bottom:12px}
+ nav{display:flex;gap:6px;overflow-x:auto}
+ nav a{flex:none;padding:10px 16px;font-size:16px;margin:0}
+ .hero{min-height:340px;border-radius:24px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+ <aside class="side">
+  <a class="logo" href="#beranda"><b>MA MUHAMMADIYAH</b><small>KOTA BIMA</small></a>
+  <nav id="menu" aria-label="Menu utama"></nav>
+ </aside>
+ <main id="isi"></main>
+</div>
+
+<script>
+/* ====== DATA SEKOLAH — edit bagian ini saja ====== */
+const SEKOLAH = {
+  nama: "MA Muhammadiyah Kota Bima",
+  motto: "Student today, leader tomorrow",
+  naungan: "Madrasah Aliyah · Majelis Dikdasmen Muhammadiyah Kota Bima",
+  kepala: "Abdul Hamid, M.Pd.",
+  wa: "6285205036069",          // format 62..., tanpa + dan tanpa 0 di depan
+  alamat: "Kota Bima, Nusa Tenggara Barat",   // ganti dengan alamat lengkap
+  email: "",                    // isi jika ada
+  sambutan: [
+    "Assalamu'alaikum warahmatullahi wabarakatuh.",
+    "Selamat datang di website MA Muhammadiyah Kota Bima. Melalui website ini, kami menyampaikan informasi sekolah, kegiatan belajar, dan data guru kepada peserta didik, orang tua, dan masyarakat.",
+    "Kami berkomitmen mendidik generasi yang berilmu, berakhlak mulia, dan siap memimpin."
+  ],
+  informasi: [
+    {tgl:"Contoh", judul:"Penerimaan Peserta Didik Baru", isi:"Ganti dengan jadwal, syarat, dan cara mendaftar PPDB."},
+    {tgl:"Contoh", judul:"Jadwal Ujian Semester", isi:"Ganti dengan tanggal dan ketentuan ujian semester."},
+    {tgl:"Contoh", judul:"Libur dan Kalender Akademik", isi:"Ganti dengan kalender akademik terbaru."}
+  ],
+  belajar: [
+    {judul:"Jadwal Pelajaran", isi:"Jadwal tiap kelas X, XI, dan XII. Tambahkan tautan Google Drive jika ada."},
+    {judul:"Materi dan Tugas", isi:"Tempat membagikan materi belajar dan tugas dari guru."},
+    {judul:"Kegiatan Ekstrakurikuler", isi:"Pramuka, Hizbul Wathan, Tapak Suci, dan kegiatan lain."},
+    {judul:"Kegiatan Keagamaan", isi:"Tadarus, kajian, dan pembinaan ibadah peserta didik."}
+  ],
+  guru: [
+    {nama:"Abdul Hamid, M.Pd.", mapel:"Kepala Madrasah"},
+    {nama:"Nama Guru 1 (contoh)", mapel:"Mata pelajaran"},
+    {nama:"Nama Guru 2 (contoh)", mapel:"Mata pelajaran"},
+    {nama:"Nama Guru 3 (contoh)", mapel:"Mata pelajaran"}
+  ]
+};
+/* ================================================= */
+
+const MENU=[["beranda","🏠","Beranda"],["informasi","📢","Informasi"],["belajar","📚","Belajar"],["guru","👩‍🏫","Guru"],["kontak","💬","Kontak"],["masuk","🔑","Masuk"]];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const inisial=n=>n.replace(/\(.*?\)/g,'').replace(/,.*$/,'').trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+const S=SEKOLAH;
+const wa=`https://wa.me/${S.wa}?text=${encodeURIComponent('Assalamu\'alaikum, saya ingin bertanya tentang '+S.nama)}`;
+
+const HALAMAN={
+beranda:`<section class="hero"><h1>${esc(S.nama)}</h1><div class="motto">“${esc(S.motto)}”</div><p>${esc(S.naungan)}</p></section>
+ <h2 class="jud">Sambutan</h2>
+ <div class="kartu">${S.sambutan.map(p=>`<p>${esc(p)}</p>`).join('')}<div class="ttd"><b>${esc(S.kepala)}</b>Kepala Madrasah</div></div>`,
+informasi:`<h2 class="jud" style="margin-top:8px">Informasi</h2><div class="grid">${S.informasi.map(i=>`<article class="kartu"><span class="tgl">${esc(i.tgl)}</span><h3>${esc(i.judul)}</h3><p>${esc(i.isi)}</p></article>`).join('')}</div>`,
+belajar:`<h2 class="jud" style="margin-top:8px">Kegiatan belajar</h2><div class="grid">${S.belajar.map(i=>`<article class="kartu"><h3>${esc(i.judul)}</h3><p>${esc(i.isi)}</p></article>`).join('')}</div>`,
+guru:`<h2 class="jud" style="margin-top:8px">Guru</h2><div class="grid">${S.guru.map(g=>`<article class="kartu guru"><div class="avatar">${esc(inisial(g.nama))}</div><div><h3 style="font-size:18px">${esc(g.nama)}</h3><small>${esc(g.mapel)}</small></div></article>`).join('')}</div>`,
+kontak:`<h2 class="jud" style="margin-top:8px">Kontak</h2><div class="kartu"><p><b>Kepala Madrasah:</b> ${esc(S.kepala)}</p><p><b>Alamat:</b> ${esc(S.alamat)}</p>${S.email?`<p><b>Email:</b> <a href="mailto:${esc(S.email)}">${esc(S.email)}</a></p>`:''}<p style="margin-top:18px"><a class="tombol wa" href="${wa}" target="_blank" rel="noopener">Hubungi kepala sekolah via WhatsApp</a></p></div>`,
+masuk:`<h2 class="jud" style="margin-top:8px">Masuk</h2><div class="kartu" style="max-width:460px"><form id="fMasuk"><label for="u">Nama pengguna</label><input id="u" autocomplete="username" required><label for="p">Kata sandi</label><input id="p" type="password" autocomplete="current-password" required><p style="margin-top:18px"><button class="tombol" type="submit">Masuk</button></p></form><div id="pesan" class="info hidden">Fitur masuk belum aktif pada versi statis ini. Untuk login guru atau siswa, sambungkan ke layanan seperti Firebase.</div></div>`
+};
+
+function render(){
+  let h=(location.hash||'#beranda').slice(1); if(!HALAMAN[h]) h='beranda';
+  document.getElementById('isi').innerHTML=HALAMAN[h]+`<footer>© ${new Date().getFullYear()} ${esc(S.nama)}</footer>`;
+  document.getElementById('menu').innerHTML=MENU.map(([k,i,t])=>`<a href="#${k}" class="${k===h?'aktif':''}" ${k===h?'aria-current="page"':''}><span aria-hidden="true">${i}</span>${t}</a>`).join('');
+  document.title=(h==='beranda'?'':MENU.find(m=>m[0]===h)[2]+' · ')+S.nama;
+  const f=document.getElementById('fMasuk');
+  if(f) f.onsubmit=e=>{e.preventDefault();document.getElementById('pesan').classList.remove('hidden')};
+  scrollTo(0,0);
+}
+addEventListener('hashchange',render);render();
+</script>
+</body>
+</html>
